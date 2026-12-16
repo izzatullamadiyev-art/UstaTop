@@ -517,4 +517,108 @@
         listPanel.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
             <p class="text-slate-700 font-semibold">Bu mezon bo'yicha usta topilmadi</p>
-   
+               bu mezon bo‘yicha usta topilmadi</p>
+          </div>
+        `;
+        return;
+      }
+
+      listPanel.innerHTML = filtered.map((m) => /* HTML */ `
+        <div data-id="${m.id}" class="master-card bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-emerald-500/50 transition cursor-pointer flex gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-700 text-sm shrink-0">
+            ${getInitials(m.name)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <h3 class="font-bold text-slate-900 text-sm truncate">${m.name}</h3>
+              ${m.verified ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">Tasdiqlangan</span>` : ""}
+            </div>
+            <p class="text-xs font-semibold text-emerald-600 mt-0.5">${m.category} • ${m.district}</p>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-2">${m.bio}</p>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">${formatPrice(m.price)} dan</span>
+              <span class="text-xs font-medium text-slate-500">★ ${m.rating.toFixed(1)}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      listPanel.querySelectorAll(".master-card").forEach((card) => {
+        card.addEventListener("click", () => showDetailModal(card.dataset.id));
+      });
+    }
+
+    function showDetailModal(id) {
+      const master = masters.find((m) => String(m.id) === String(id));
+      if (!master) return;
+      selectedMasterId = master.id;
+      document.getElementById("detailTitle").textContent = master.name;
+      const html = /* HTML */ `
+        <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">${master.category}</span>
+            <span class="text-xs font-medium text-slate-500">${master.district}</span>
+          </div>
+          <div class="flex items-center justify-between text-base font-bold text-slate-900">
+            <span>Boshlang‘ich narx:</span>
+            <span class="text-emerald-600">${formatPrice(master.price)}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${master.bio}</p>
+          <div class="pt-2 flex flex-col gap-2">
+            <button onclick="copyText('${master.phone}')" class="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold cursor-pointer">
+              <i data-lucide="phone"></i> ${master.phone} (Nusxalash)
+            </button>
+            ${master.telegram ? `<a href="https://t.me/${master.telegram}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 bg-sky-500 text-white rounded-xl text-sm font-semibold">@${master.telegram}</a>` : ""}
+          </div>
+        </div>
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 text-sm">Mijozlar bahosi (${master.rating.toFixed(1)})</h4>
+          ${Array.isArray(master.reviews) && master.reviews.length > 0
+            ? master.reviews.map((r) => /* HTML */ `
+                <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-900">
+                    <span>${r.author}</span>
+                    <span class="text-amber-500">★ ${r.rating}</span>
+                  </div>
+                  <p class="text-xs text-slate-600">${r.text}</p>
+                </div>
+              `).join("")
+            : `<p class="text-xs text-slate-400">Hozircha baholar yo‘q</p>`}
+        </div>
+        ${renderPromoSection(master.price)}
+      `;
+      document.getElementById("detailBody").innerHTML = html;
+      if (window.lucide) window.lucide.createIcons();
+      document.getElementById("detailModal").classList.replace("hidden", "flex");
+    }
+
+    function renderPromoSection(defaultPrice) {
+      return /* HTML */ `
+        <div class="border-t border-slate-200 pt-4 mt-2 space-y-3">
+          <h4 class="font-bold text-slate-900 text-sm">🎁 Chegirma va promokod</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="promoInput" placeholder="Kod..." oninput="calculateDiscount(${defaultPrice})" class="col-span-2 px-3 py-2 text-sm border border-slate-200 rounded-xl uppercase font-semibold">
+            <button type="button" onclick="calculateDiscount(${defaultPrice})" class="py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer">Qo‘llash</button>
+          </div>
+          <div id="promoResult" class="flex justify-between text-xs text-slate-600 font-medium">
+            <span>To‘lov: <strong id="payablePrice" class="text-slate-900">${formatPrice(defaultPrice)}</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function calculateDiscount(basePrice) {
+      const code = (document.getElementById("promoInput")?.value || "").trim().toUpperCase();
+      const output = document.getElementById("payablePrice");
+      if (!output) return;
+      let percent = 0;
+      if (code === "USTA10") percent = 10;
+      if (code === "YANGI20") percent = 20;
+      const discount = Math.round((basePrice * percent) / 100);
+      const finalPrice = Math.max(0, basePrice - discount);
+      output.textContent = formatPrice(finalPrice);
+    }
+  </script>
+</body>
+</html>
+

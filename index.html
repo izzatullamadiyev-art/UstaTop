@@ -11,51 +11,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    #map {
-      height: 460px;
-      width: 100%;
-      z-index: 1;
-    }
-    @media (min-width: 1024px) {
-      #map {
-        height: 600px;
-      }
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .custom-pin {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      background: #059669;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
-    }
-    .custom-pin.active-pin {
-      background: #0f172a;
-      transform: scale(1.15);
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    #map { height: 460px; width: 100%; z-index: 1; }
+    @media (min-width: 1024px) { #map { height: 600px; } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-pin { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9999px; background: #059669; color: #ffffff; font-weight: 700; font-size: 13px; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25); }
+    .custom-pin.active-pin { background: #0f172a; transform: scale(1.15); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -71,36 +37,20 @@
       <div class="flex-1 min-w-[200px] max-w-md order-3 sm:order-2 w-full sm:w-auto">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Ism, xizmat yoki muammo bo'yicha qidirish..."
-            class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-xl focus:bg-white focus:border-emerald-500 focus:outline-none transition"
-          />
+          <input id="searchInput" type="text" placeholder="Ism, xizmat yoki muammo bo'yicha qidirish..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-xl focus:bg-white focus:border-emerald-500 focus:outline-none transition" />
         </div>
       </div>
 
-      <button
-        id="openAddModalBtn"
-        type="button"
-        class="order-2 sm:order-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-      >
+      <button id="openAddModalBtn" type="button" class="order-2 sm:order-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span>Usta qo'shish</span>
       </button>
     </div>
 
-    <!-- Filter Bar -->
     <div class="max-w-7xl mx-auto px-4 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        <!-- Rendered by JS -->
-      </div>
-
+      <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       <div class="flex items-center gap-2 flex-wrap">
-        <select
-          id="districtSelect"
-          class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-emerald-500"
-        >
+        <select id="districtSelect" class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-emerald-500">
           <option value="Barchasi">Barcha tumanlar</option>
           <option value="Bektemir">Bektemir</option>
           <option value="Chilonzor">Chilonzor</option>
@@ -108,37 +58,14 @@
           <option value="Mirzo Ulug'bek">Mirzo Ulug'bek</option>
           <option value="Markaz">Toshkent markazi</option>
         </select>
-
-        <select
-          id="sortSelect"
-          class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-emerald-500"
-        >
+        <select id="sortSelect" class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-emerald-500">
           <option value="rating">Reyting bo'yicha</option>
           <option value="price">Arzon narxdan</option>
         </select>
-
-        <!-- Mobile View Switcher -->
-        <div class="flex lg:hidden bg-slate-100 p-0.5 rounded-lg border border-slate-200 ml-auto">
-          <button
-            id="viewToggleList"
-            type="button"
-            class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm cursor-pointer"
-          >
-            Ro'yxat
-          </button>
-          <button
-            id="viewToggleMap"
-            type="button"
-            class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 cursor-pointer"
-          >
-            Xarita
-          </button>
-        </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4">
     <div class="flex items-center justify-between mb-3">
       <p id="resultsCount" class="text-sm text-slate-600 font-medium">6 ta usta topildi</p>
@@ -146,19 +73,13 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      <!-- List Panel -->
-      <section id="listPanel" class="lg:col-span-5 space-y-3 lg:max-h-[600px] lg:overflow-y-auto pr-0 lg:pr-1">
-        <!-- Cards rendered by JS -->
-      </section>
-
-      <!-- Map Panel -->
+      <section id="listPanel" class="lg:col-span-5 space-y-3 lg:max-h-[600px] lg:overflow-y-auto pr-0 lg:pr-1"></section>
       <section id="mapPanel" class="hidden lg:block lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         <div id="map"></div>
       </section>
     </div>
   </main>
 
-  <!-- Detail & Review Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
@@ -167,13 +88,10 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="detailBody" class="p-5 space-y-4">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="detailBody" class="p-5 space-y-4"></div>
     </div>
   </div>
 
-  <!-- Add Master Modal -->
   <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
       <div class="sticky top-0 bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between">
@@ -237,14 +155,12 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
     <span id="toastText">Bajarildi</span>
   </div>
 
   <script>
-    // 1. BU YERGA O'Z SUPABASE MA'LUMOTLARINGIZNI QO'YING:
     const SUPABASE_URL = "https://gjtnzhadddpshjbhgnte.supabase.co";
     const SUPABASE_KEY = "sb_publishable_MdlI_pVpzODY3AbIrxSiDg_UTwJvy4M";
 
@@ -257,29 +173,12 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
 
-    const DISTRICT_COORDS = {
-      "Bektemir": [41.2097, 69.3342],
-      "Chilonzor": [41.2839, 69.2246],
-      "Yunusobod": [41.3519, 69.2989],
-      "Mirzo Ulug'bek": [41.3262, 69.3269],
-      "Markaz": [41.3100, 69.2800]
-    };
-
     const CATEGORIES = ["Barchasi", "Santexnik", "Elektrik", "Avtousta", "Konditsioner", "Mebelchi"];
 
     const DEFAULT_MASTERS = [
       {
-        id: 1,
-        name: "Dilshod Rahimov",
-        category: "Santexnik",
-        district: "Bektemir",
-        lat: 41.2115,
-        lng: 69.3320,
-        price: 80000,
-        phone: "+998 90 412 33 10",
-        telegram: "dilshod_santexnik",
-        verified: true,
-        rating: 4.9,
+        id: 1, name: "Dilshod Rahimov", category: "Santexnik", district: "Bektemir", lat: 41.2115, lng: 69.3320,
+        price: 80000, phone: "+998 90 412 33 10", telegram: "dilshod_santexnik", verified: true, rating: 4.9,
         reviews: [
           { author: "Azizbek", rating: 5, text: "Tez kelib oshxona quvurini sifatli almashtirib berdi." },
           { author: "Malika", rating: 5, text: "Narxi kelishilganidek bo'ldi, tavsiya qilaman." }
@@ -287,111 +186,47 @@
         bio: "8 yillik tajriba. Issiq pol, katyol, kran va quvurlarni tez hamda kafolatli ta'mirlash."
       },
       {
-        id: 2,
-        name: "Sardorbek Tursunov",
-        category: "Elektrik",
-        district: "Chilonzor",
-        lat: 41.2855,
-        lng: 69.2210,
-        price: 70000,
-        phone: "+998 93 551 19 88",
-        telegram: "sardor_elektrik",
-        verified: true,
-        rating: 4.8,
-        reviews: [
-          { author: "Jamshid", rating: 5, text: "Shitokdagi qisqa tutashuvni 20 minutda topib tuzatdi." }
-        ],
+        id: 2, name: "Sardorbek Tursunov", category: "Elektrik", district: "Chilonzor", lat: 41.2855, lng: 69.2210,
+        price: 70000, phone: "+998 93 551 19 88", telegram: "sardor_elektrik", verified: true, rating: 4.8,
+        reviews: [{ author: "Jamshid", rating: 5, text: "Shitokdagi qisqa tutashuvni 25 minutda topib tuzatdi." }],
         bio: "Uy va ofis elektr tarmoqlari, rozetka, lyustra o'rnatish hamda avtomat almashtirish."
       },
       {
-        id: 3,
-        name: "Bobur Mirzayev",
-        category: "Avtousta",
-        district: "Yunusobod",
-        lat: 41.3532,
-        lng: 69.2950,
-        price: 120000,
-        phone: "+998 99 704 45 21",
-        telegram: "bobur_avto",
-        verified: true,
-        rating: 4.7,
-        reviews: [
-          { author: "Otabek", rating: 5, text: "Cobalt xadavoyini zo'r qilib berdi." }
-        ],
+        id: 3, name: "Bobur Mirzayev", category: "Avtousta", district: "Yunusobod", lat: 41.3532, lng: 69.2950,
+        price: 120000, phone: "+998 99 704 45 21", telegram: "bobur_avto", verified: true, rating: 4.7,
+        reviews: [{ author: "Otabek", rating: 5, text: "Cobalt xadavoyini zo'r qilib berdi." }],
         bio: "Kompyuter diagnostika, xadavoy va dvigatel ta'mirlash. Chaqiruv bo'yicha ham boraman."
       },
       {
-        id: 4,
-        name: "Akmal Xasanov",
-        category: "Konditsioner",
-        district: "Mirzo Ulug'bek",
-        lat: 41.3280,
-        lng: 69.3295,
-        price: 150000,
-        phone: "+998 97 330 82 14",
-        telegram: "akmal_climat",
-        verified: true,
-        rating: 5.0,
-        reviews: [
-          { author: "Nodira", rating: 5, text: "Freon quyib, ichki blokni tozalab ketdi, juda toza ishlaydi." }
-        ],
+        id: 4, name: "Akmal Xasanov", category: "Konditsioner", district: "Mirzo Ulug'bek", lat: 41.3280, lng: 69.3295,
+        price: 150000, phone: "+998 97 330 82 14", telegram: "akmal_climat", verified: true, rating: 5.0,
+        reviews: [{ author: "Nodira", rating: 5, text: "Freon quyib, ichki blokni tozalab ketdi, juda toza ishlaydi." }],
         bio: "Barcha turdagi konditsionerlarni o'rnatish, yuvish, freon quyish va plata ta'mirlash."
       },
       {
-        id: 5,
-        name: "Farrux Alimov",
-        category: "Mebelchi",
-        district: "Markaz",
-        lat: 41.3125,
-        lng: 69.2770,
-        price: 100000,
-        phone: "+998 91 224 60 05",
-        telegram: "farrux_mebel",
-        verified: false,
-        rating: 4.6,
-        reviews: [
-          { author: "Sevara", rating: 5, text: "Shkaf eshiklari va oshxona mebelini qayta sozlab berdi." }
-        ],
+        id: 5, name: "Farrux Alimov", category: "Mebelchi", district: "Markaz", lat: 41.3125, lng: 69.2770,
+        price: 100000, phone: "+998 91 224 60 05", telegram: "farrux_mebel", verified: false, rating: 4.6,
+        reviews: [{ author: "Sevara", rating: 5, text: "Shkaf eshiklari va oshxona mebelini qayta sozlab berdi." }],
         bio: "Mebel yig'ish, ko'chirishda qismlarga ajratish, mexanizm va petlyalarni almashtirish."
       },
       {
-        id: 6,
-        name: "Shoxrux Qodirov",
-        category: "Santexnik",
-        district: "Chilonzor",
-        lat: 41.2810,
-        lng: 69.2290,
-        price: 65000,
-        phone: "+998 94 618 90 12",
-        telegram: "shox_santex",
-        verified: true,
-        rating: 4.8,
-        reviews: [
-          { author: "Bekzod", rating: 5, text: "Arzon va tez bitirib berdi." }
-        ],
+        id: 6, name: "Shoxrux Qodirov", category: "Santexnik", district: "Chilonzor", lat: 41.2810, lng: 69.2290,
+        price: 65000, phone: "+998 94 618 90 12", telegram: "shox_santex", verified: true, rating: 4.8,
+        reviews: [{ author: "Bekzod", rating: 5, text: "Arzon va tez bitirib berdi." }],
         bio: "Unitaz, rakovina, dush kabina o'rnatish va tiqilgan quvurlarni ochish xizmati."
       }
     ];
 
-    async function syncFromSupabase() {
-      if (!sb) return;
-      try {
-        const { data, error } = await sb
-          .from("masters")
-          .select("*")
-          .order("id", { ascending: false });
-        if (!error && Array.isArray(data) && data.length > 0) {
-          masters = data.map((row) => ({
-            ...row,
-            reviews: Array.isArray(row.reviews) ? row.reviews : []
-          }));
-          saveMasters();
-          render();
-        }
-      } catch (e) {}
-    }
+    let masters = loadInitialMasters();
+    let activeCategory = "Barchasi";
+    let activeDistrict = "Barchasi";
+    let searchQuery = "";
+    let sortBy = "rating";
+    let selectedMasterId = null;
+    let map = null;
+    let markersLayer = null;
 
-    function loadMasters() {
+    function loadInitialMasters() {
       try {
         const saved = localStorage.getItem("ustatop_masters_v1");
         if (saved) {
@@ -408,27 +243,12 @@
       } catch (e) {}
     }
 
-    let masters = loadMasters();
-    let activeCategory = "Barchasi";
-    let activeDistrict = "Barchasi";
-    let searchQuery = "";
-    let sortBy = "rating";
-    let selectedMasterId = null;
-    let mobileView = "list";
-    let map = null;
-    let markersLayer = null;
-    let markerRefs = {};
-
     function formatPrice(num) {
       return Number(num).toLocaleString("uz-UZ").replace(/,/g, " ") + " so'm";
     }
 
     function getInitials(name) {
-      return name
-        .split(" ")
-        .slice(0, 2)
-        .map((p) => p[0] ? p[0].toUpperCase() : "")
-        .join("");
+      return name.split(" ").slice(0, 2).map(p => p[0] ? p[0].toUpperCase() : "").join("");
     }
 
     function showToast(msg) {
@@ -471,42 +291,35 @@
 
     function getFilteredMasters() {
       const q = searchQuery.trim().toLowerCase();
-      return masters
-        .filter((m) => {
-          const catOk = activeCategory === "Barchasi" || m.category === activeCategory;
-          const distOk = activeDistrict === "Barchasi" || m.district === activeDistrict;
-          const queryOk =
-            !q ||
-            m.name.toLowerCase().includes(q) ||
-            m.category.toLowerCase().includes(q) ||
-            m.district.toLowerCase().includes(q) ||
-            m.bio.toLowerCase().includes(q);
-          return catOk && distOk && queryOk;
-        })
-        .sort((a, b) => {
-          if (sortBy === "price") return a.price - b.price;
-          return b.rating - a.rating;
-        });
+      return masters.filter(m => {
+        const catOk = activeCategory === "Barchasi" || m.category === activeCategory;
+        const distOk = activeDistrict === "Barchasi" || m.district === activeDistrict;
+        const queryOk = !q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q) || m.district.toLowerCase().includes(q) || m.bio.toLowerCase().includes(q);
+        return catOk && distOk && queryOk;
+      }).sort((a, b) => {
+        if (sortBy === "price") return a.price - b.price;
+        return b.rating - a.rating;
+      });
     }
 
     function renderCategories() {
       const container = document.getElementById("categoryPills");
-      container.innerHTML = CATEGORIES.map((cat) => {
+      container.innerHTML = CATEGORIES.map(cat => {
         const active = cat === activeCategory;
         return `
-          <button
-            type="button"
-            data-cat="${cat}"
-            class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${
-              active
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }"
-          >
+          <button type="button" data-cat="${cat}" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${active ? "bg-slate-900 text-white shadow-xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">
             ${cat}
           </button>
         `;
       }).join("");
+
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          render();
+        });
+      });
     }
 
     function renderList(filtered) {
@@ -517,13 +330,12 @@
         listPanel.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
             <p class="text-slate-700 font-semibold">Bu mezon bo'yicha usta topilmadi</p>
-               bu mezon bo‘yicha usta topilmadi</p>
           </div>
         `;
         return;
       }
 
-      listPanel.innerHTML = filtered.map((m) => /* HTML */ `
+      listPanel.innerHTML = filtered.map(m => `
         <div data-id="${m.id}" class="master-card bg-white rounded-2xl p-4 border border-slate-200 shadow-xs hover:border-emerald-500/50 transition cursor-pointer flex gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center font-bold text-slate-700 text-sm shrink-0">
             ${getInitials(m.name)}
@@ -543,17 +355,18 @@
         </div>
       `).join("");
 
-      listPanel.querySelectorAll(".master-card").forEach((card) => {
+      listPanel.querySelectorAll(".master-card").forEach(card => {
         card.addEventListener("click", () => showDetailModal(card.dataset.id));
       });
     }
 
     function showDetailModal(id) {
-      const master = masters.find((m) => String(m.id) === String(id));
+      const master = masters.find(m => String(m.id) === String(id));
       if (!master) return;
       selectedMasterId = master.id;
       document.getElementById("detailTitle").textContent = master.name;
-      const html = /* HTML */ `
+
+      const html = `
         <div class="p-4 bg-slate-50 rounded-xl space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">${master.category}</span>
@@ -566,125 +379,4 @@
           <p class="text-sm text-slate-700 leading-relaxed">${master.bio}</p>
           <div class="pt-2 flex flex-col gap-2">
             <button onclick="copyText('${master.phone}')" class="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold cursor-pointer">
-              <i data-lucide="phone"></i> ${master.phone} (Nusxalash)
-            </button>
-            ${master.telegram ? `<a href="https://t.me/${master.telegram}" target="_blank" class="w-full flex items-center justify-center gap-2 py-2.5 bg-sky-500 text-white rounded-xl text-sm font-semibold">@${master.telegram}</a>` : ""}
-          </div>
-        </div>
-        <div class="space-y-3">
-          <h4 class="font-bold text-slate-900 text-sm">Mijozlar bahosi (${master.rating.toFixed(1)})</h4>
-          ${Array.isArray(master.reviews) && master.reviews.length > 0
-            ? master.reviews.map((r) => /* HTML */ `
-                <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-1">
-                  <div class="flex items-center justify-between text-xs font-semibold text-slate-900">
-                    <span>${r.author}</span>
-                    <span class="text-amber-500">★ ${r.rating}</span>
-                  </div>
-                  <p class="text-xs text-slate-600">${r.text}</p>
-                </div>
-              `).join("")
-            : `<p class="text-xs text-slate-400">Hozircha baholar yo‘q</p>`}
-        </div>
-        ${renderPromoSection(master.price)}
-      `;
-      document.getElementById("detailBody").innerHTML = html;
-      if (window.lucide) window.lucide.createIcons();
-      document.getElementById("detailModal").classList.replace("hidden", "flex");
-    }
-
-    function renderPromoSection(defaultPrice) {
-      return /* HTML */ `
-        <div class="border-t border-slate-200 pt-4 mt-2 space-y-3">
-          <h4 class="font-bold text-slate-900 text-sm">🎁 Chegirma va promokod</h4>
-          <div class="grid grid-cols-3 gap-2">
-            <input type="text" id="promoInput" placeholder="Kod..." oninput="calculateDiscount(${defaultPrice})" class="col-span-2 px-3 py-2 text-sm border border-slate-200 rounded-xl uppercase font-semibold">
-            <button type="button" onclick="calculateDiscount(${defaultPrice})" class="py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer">Qo‘llash</button>
-          </div>
-          <div id="promoResult" class="flex justify-between text-xs text-slate-600 font-medium">
-            <span>To‘lov: <strong id="payablePrice" class="text-slate-900">${formatPrice(defaultPrice)}</strong></span>
-          </div>
-        </div>
-      `;
-    }
-
-    function calculateDiscount(basePrice) {
-      const code = (document.getElementById("promoInput")?.value || "").trim().toUpperCase();
-      const output = document.getElementById("payablePrice");
-      if (!output) return;
-      let percent = 0;
-      if (code === "USTA10") percent = 10;
-      if (code === "YANGI20") percent = 20;
-      const discount = Math.round((basePrice * percent) / 100);
-      const finalPrice = Math.max(0, basePrice - discount);
-      output.textContent = formatPrice(finalPrice);
-  </html>
-// Xaritani yaratish va joylashuvni belgilash
-function initMap() {
-  if (document.getElementById('map') && !map) {
-    map = L.map('map').setView([41.2995, 69.2401], 12); // Toshkent koordinatasi
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
-
-    markersLayer = L.layerGroup().addTo(map);
-    renderMapMarkers(masters);
-  }
-}
-
-// Xaritaga markerlarni joylash
-function renderMapMarkers(mastersList) {
-  if (!map || !markersLayer) return;
-  markersLayer.clearLayers();
-
-  mastersList.forEach(m => {
-    if (m.lat && m.lng) {
-      const customIcon = L.divIcon({
-        className: 'custom-pin',
-        html: m.price ? (m.price / 1000) + 'k' : 'u',
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
-      });
-
-      const marker = L.marker([m.lat, m.lng], { icon: customIcon }).addTo(markersLayer);
-      marker.on('click', () => {
-        showDetailModal(m.id);
-</html>
-// Xaritani yaratish va joylashuvni belgilash
-function initMap() {
-  if (document.getElementById('map') && !map) {
-    map = L.map('map').setView([41.2995, 69.2401], 12); // Toshkent koordinatasi
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
-
-    markersLayer = L.layerGroup().addTo(map);
-    renderMapMarkers(masters);
-  }
-}
-
-// Xaritaga markerlarni joylash
-function renderMapMarkers(mastersList) {
-  if (!map || !markersLayer) return;
-  markersLayer.clearLayers();
-
-  mastersList.forEach(m => {
-    if (m.lat && m.lng) {
-      const customIcon = L.divIcon({
-        className: 'custom-pin',
-        html: m.price ? (m.price / 1000) + 'k' : 'u',
-        iconSize: [36, 36],
-        iconAnchor: [18, 18]
-      });
-
-      const marker = L.marker([m.lat, m.lng], { icon: customIcon }).addTo(markersLayer);
-      marker.on('click', () => {
-        showDetailModal(m.id);
-      });
-    }
-  });
-}
-    } 
-  </script>
-</body>
+              <i data-

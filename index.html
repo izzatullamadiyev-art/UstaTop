@@ -621,4 +621,39 @@
   </script>
 </body>
 </html>
+// Xaritani yaratish va joylashuvni belgilash
+function initMap() {
+  if (document.getElementById('map') && !map) {
+    map = L.map('map').setView([41.2995, 69.2401], 12); // Toshkent koordinatasi
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+    renderMapMarkers(masters);
+  }
+}
+
+// Xaritaga markerlarni joylash
+function renderMapMarkers(mastersList) {
+  if (!map || !markersLayer) return;
+  markersLayer.clearLayers();
+
+  mastersList.forEach(m => {
+    if (m.lat && m.lng) {
+      const customIcon = L.divIcon({
+        className: 'custom-pin',
+        html: m.price ? (m.price / 1000) + 'k' : 'u',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+
+      const marker = L.marker([m.lat, m.lng], { icon: customIcon }).addTo(markersLayer);
+      marker.on('click', () => {
+        showDetailModal(m.id);
+      });
+    }
+  });
+}
 

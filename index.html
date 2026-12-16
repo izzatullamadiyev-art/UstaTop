@@ -169,9 +169,7 @@
       SUPABASE_KEY.length > 20 &&
       !SUPABASE_KEY.includes("SIZNING_");
 
-    const sb = isSupabaseConfigured && window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    const sb = isSupabaseConfigured && window.supabase? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY): null;
 
     const CATEGORIES = ["Barchasi", "Santexnik", "Elektrik", "Avtousta", "Konditsioner", "Mebelchi"];
 
